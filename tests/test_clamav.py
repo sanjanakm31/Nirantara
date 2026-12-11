@@ -72,3 +72,32 @@ def test_clamav_scanner_failure_keeps_evidence_pending(monkeypatch):
 
     assert state == "PENDING_SCAN"
     assert "Scanner unavailable: OSError" == detail
+
+def test_clamav_does_not_treat_arbitrary_ok_substring_as_clean(monkeypatch):
+    fake = FakeScannerSocket(b"stream: NOT OK\\x00")
+    monkeypatch.setattr(nirantara, "CLAMAV_HOST", "scanner.internal")
+    monkeypatch.setattr(nirantara.socket, "create_connection", lambda address, timeout: fake)
+
+    state, detail = nirantara.clamav_scan(b"synthetic evidence")
+
+    assert state == "PENDING_SCAN"
+    assert detail == "stream: NOT OK"
+
+
+def test_clamav_reads_a_fragmented_reply(monkeypatch):
+    class FragmentedSocket(FakeScannerSocket):
+        def __init__(self):
+            super().__init__(b"")
+            self.fragments = [b"stream: ", b"OK", b"\\x00"]
+
+        def recv(self, size: int) -> bytes:
+            return self.fragments.pop(0) if self.fragments else b""
+
+    fake = FragmentedSocket()
+    monkeypatch.setattr(nirantara, "CLAMAV_HOST", "scanner.internal")
+    monkeypatch.setattr(nirantara.socket, "create_connection", lambda address, timeout: fake)
+
+    state, detail = nirantara.clamav_scan(b"synthetic evidence")
+
+    assert state == "VERIFIED_CLEAN"
+    assert detail == "stream: OK"
