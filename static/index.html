@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#112D43" />
+  <meta name="description" content="Nirantara — offline-first infrastructure operations and incident coordination." />
+  <title>Nirantara | Infrastructure Operations</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/static/logo-mark.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link rel="preconnect" href="https://tiles.openfreemap.org" />
+  <link href="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css" rel="stylesheet" />
+  <link href="/static/styles.css" rel="stylesheet" />
+</head>
+<body>
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <div id="login-screen" class="login-screen">
+    <div class="login-brand-panel">
+      <div class="brand-lockup brand-lockup-large"><img src="/static/logo-mark.svg" alt="Nirantara logo"/><div><strong>NIRANTARA</strong><span>INFRASTRUCTURE OPERATIONS</span></div></div>
+      <div class="login-hero-copy"><div class="eyebrow light">FIELD OPERATIONS, CONNECTED</div><h1>Keep critical work<br/><em>moving forward.</em></h1><p>One operational picture for field teams, dispatchers and infrastructure leaders — even when connectivity isn't reliable.</p></div>
+      <div class="login-brand-foot"><span class="pulse-dot"></span> Offline-first incident coordination <span class="foot-separator">•</span> Bengaluru, India</div>
+      <div class="brand-orbit orbit-one"></div><div class="brand-orbit orbit-two"></div>
+    </div>
+    <div class="login-form-panel">
+      <form id="login-form" class="login-card">
+        <div class="mobile-brand brand-lockup"><img src="/static/logo-mark.svg" alt=""/><div><strong>NIRANTARA</strong><span>INFRASTRUCTURE OPERATIONS</span></div></div>
+        <div class="eyebrow">PORTFOLIO SANDBOX</div><h2>Explore Nirantara</h2><p class="muted">Sign in with one of the role-based demonstration identities.</p>
+        <label for="login-email">Work email</label><input id="login-email" type="email" autocomplete="username" placeholder="name@organization.com" required />
+        <label for="login-password">Password</label><div class="password-wrap"><input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required/><button type="button" class="icon-button password-toggle" data-action="toggle-password" aria-label="Show password">◉</button></div>
+        <div class="login-error" id="login-error"></div>
+        <button class="btn btn-primary btn-wide" type="submit" id="login-submit">Sign in <span>→</span></button>
+        <div id="demo-account-box" class="demo-account-box"><div class="demo-account-head"><span class="demo-tag">PUBLIC PORTFOLIO DEMO</span><span class="muted tiny">Four role-based identities</span></div><div class="demo-accounts">
+          <button type="button" data-demo-email="asha.technician@nirantara.local">Technician <span>↗</span></button>
+          <button type="button" data-demo-email="rohan.dispatch@nirantara.local">Dispatcher <span>↗</span></button>
+          <button type="button" data-demo-email="meera.supervisor@nirantara.local">Supervisor <span>↗</span></button>
+          <button type="button" data-demo-email="admin@nirantara.local">Admin <span>↗</span></button>
+        </div><p class="tiny muted">Shared demo environment. Use fictional data only. Password: <code>Nirantara!2026</code></p></div>
+        <div class="login-security"><span>◈</span> Session-protected access <span>•</span> All activity audited</div>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand"><img src="/static/logo-mark.svg" alt=""/><div class="brand-text"><strong>NIRANTARA</strong><span>OPERATIONS PLATFORM</span></div><button class="sidebar-collapse" data-action="collapse-sidebar" title="Collapse navigation">‹</button></div>
+      <div class="org-switcher"><div class="org-avatar">N</div><div class="org-meta"><strong>Nirantara Infrastructure</strong><span>Organization workspace</span></div><span class="org-chevron">⌄</span></div>
+      <div class="nav-scroll"><div class="nav-label">WORKSPACE</div><nav id="main-nav" class="main-nav"></nav><div class="nav-label nav-admin-label">MANAGE</div><nav id="manage-nav" class="main-nav"></nav></div>
+      <div class="sidebar-bottom"><div class="sidebar-status"><span class="status-light" id="sidebar-online-dot"></span><div><strong id="sidebar-network">System connected</strong><small id="sidebar-sync-label">Sync operational</small></div></div><div class="sidebar-user"><div class="user-avatar" id="sidebar-avatar">A</div><div class="user-info"><strong id="sidebar-user-name">User</strong><small id="sidebar-user-role">Role</small></div><button class="more-button" data-action="profile-menu">···</button></div></div>
+    </aside>
+    <main class="main-shell">
+      <header class="topbar"><div class="topbar-left"><button class="mobile-menu icon-button" data-action="mobile-menu">☰</button><div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="page-breadcrumb">Overview</strong></div></div><div class="topbar-actions"><div class="network-pill" id="network-pill"><span class="status-light"></span><span>Online</span></div><button class="top-icon" data-action="open-sync" title="Sync centre">⇄<i id="sync-dot" class="notification-dot hidden"></i></button><button class="top-icon" data-action="open-notifications" title="Notifications">♧<i id="notification-dot" class="notification-dot hidden"></i></button><button class="top-user" data-action="profile-menu"><span class="top-avatar" id="top-avatar">A</span><span class="top-user-name" id="top-user-name">User</span><span>⌄</span></button></div></header>
+      <div id="page-content" class="page-content"></div>
+      <footer class="app-footer"><span>© 2026 NIRANTARA</span><span>Infrastructure operations, with continuity built in.</span><span class="footer-env">PORTFOLIO DEMO</span></footer>
+    </main>
+  </div>
+
+  <nav id="mobile-bottom-nav" class="mobile-bottom-nav hidden" aria-label="Mobile navigation"></nav>
+  <div id="modal-root"></div>
+  <div id="mobile-nav-overlay" class="mobile-nav-overlay hidden"></div>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

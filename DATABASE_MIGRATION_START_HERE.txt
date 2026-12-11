@@ -1,0 +1,41 @@
+NIRANTARA — POSTGRESQL / POSTGIS DATABASE MIGRATION
+
+This update is designed to be extracted OVER the existing NIRANTARA project folder.
+It does not contain .env.db, data/nirantara.db, the Docker volume, your backup, or
+any local secrets. Do not delete those files.
+
+Before running:
+1. Keep your existing SQLite backup folder safe and private.
+2. Keep Docker Desktop running.
+3. Confirm the nirantara-postgres container is healthy.
+4. Stop NIRANTARA if it is running (CTRL+C in its terminal).
+5. Confirm .env.db exists. Do not share its contents.
+
+Run:
+    MIGRATE_DATABASE_TO_POSTGRES.bat
+
+The script:
+- Generates and stores a private HMAC tenant-context key in `.env.db` if missing.
+- Installs the `pgcrypto` extension using the bootstrap database identity.
+- Creates a fresh consistent SQLite backup and copies evidence/quarantine folders.
+- Installs the new database and test dependencies in the existing .venv.
+- Runs the existing SQLite API tests and adapter tests.
+- Applies the Alembic PostgreSQL/PostGIS schema.
+- Imports the SQLite records transactionally and verifies counts/relations/spatial data.
+- Invalidates old login sessions so users must authenticate again after cutover.
+- Runs two-tenant RLS, composite-FK and privilege tests.
+- Reports the Alembic revision.
+
+The script DOES NOT switch the application to PostgreSQL automatically.
+If it fails, keep using the SQLite launcher and preserve all backups. Do not drop the
+Docker volume, rerun role creation, or delete SQLite while diagnosing an error.
+
+After successful migration:
+1. Review the generated postgres_migration_report.json in the fresh backup directory.
+2. Double-click VERIFY_POSTGRES_RECOVERY.bat. It creates a PostgreSQL logical backup, restores it into a separate temporary database, reruns tenant-isolation tests and creates a read-only retention audit.
+3. Start RUN_NIRANTARA_POSTGRES_LOCAL.bat for local PostgreSQL API testing.
+4. Confirm login, incidents, assignments, attachments, notifications, reports and admin screens.
+
+The local backup/restore scripts are not managed point-in-time recovery. Paid managed
+PostgreSQL hosting, TLS, secrets management, monitoring and approved retention policies
+must be configured separately before real organization production use.

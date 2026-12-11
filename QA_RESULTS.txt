@@ -1,0 +1,28 @@
+NIRANTARA PORTFOLIO RELEASE 1.2.0 — QA RESULTS
+Generated: 2026-12-11
+
+PASS  Automated API/database/storage/bootstrap tests: pytest -q (22 passed; 2 FastAPI lifespan deprecation warnings).
+PASS  Python compileall: app.py, database.py, migrations and scripts.
+PASS  Frontend JavaScript syntax: node --check static/app.js.
+PASS  PWA service-worker cache version incremented to v3 to force refreshed app assets after upgrade.
+PASS  Synthetic seed SQLite integrity_check: ok.
+PASS  Synthetic seed foreign_key_check: 0 violations.
+PASS  Synthetic seed content: 1 fictional organization, 4 role accounts, 3 teams, 5 assets, 4 incidents and 4 notifications.
+PASS  Migration importer read/transform validation: all 19 source tables found and validated.
+PASS  Offline sync API tests: incident create, idempotent replay, payload hash tamper rejection, status rebase/conflict, explicit retry, repair submission/evidence ordering, cursor pull/ack, monotonic cursor and device revocation/identity isolation.
+PASS  Evidence workflow tests: quarantine blocks downloads, verified downloads pass, SHA-256 mismatch blocks download, fake S3 private quarantine/promote and missing credentials fail closed.
+PASS  Core role/geo workflow API tests: role enforcement, asset QR generation/resolution, team assignment, supervisor review and API smoke workflows.
+PASS  Render/Neon startup helper unit tests: PostgreSQL URL normalization/TLS, role URL construction, stable tenant secret expansion, Neon admin-role detection and removal of bootstrap credentials before web runtime.
+PASS  Alembic graph: revision history resolves from 0001_postgres_tenant_schema to 0002_offline_sync (head).
+PASS  Release seed current schema includes sync_operations and sync_change_log.
+PASS  Private credential, local DB and backup exclusions reviewed; only synthetic seed DB included.
+
+NOT RUN / NOT VERIFIED IN THIS BUILD ENVIRONMENT:
+- Live PostgreSQL role bootstrap, PostGIS extension creation, Alembic upgrade, Postgres API test suite and RLS verification against Render/Neon.
+- Live object-storage bucket permissions/encryption and ClamAV provider health.
+- Browser/device E2E on supported Windows, Android and iOS hardware; Chromium navigation was blocked by the build environment.
+- Live Render deployment, GitHub push or URL creation (requires account authentication).
+- User's private local SQLite-to-PostgreSQL migration; .env.db, local Docker volume and user DB were not accessed.
+- Managed PITR/restore drill, distributed rate limiting, central monitoring, independent pentest, privacy review, safety certification or organizational operational acceptance.
+
+This release contains a fictional seed database only. It does not contain .env, .env.db, user-local SQLite, Docker volumes, backups or uploaded evidence.

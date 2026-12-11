@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgis/postgis:18-3.7
+    container_name: nirantara-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Database name missing}
+      POSTGRES_USER: ${POSTGRES_USER:?Database user missing}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Database password missing}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+      TZ: UTC
+    command:
+      - postgres
+      - -c
+      - timezone=UTC
+      - -c
+      - password_encryption=scram-sha-256
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - nirantara_pgdata:/var/lib/postgresql
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    stop_grace_period: 1m
+volumes:
+  nirantara_pgdata:
+    name: nirantara_pgdata

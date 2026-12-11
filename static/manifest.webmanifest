@@ -1,0 +1,10 @@
+{
+  "name":"Nirantara Infrastructure Operations",
+  "short_name":"Nirantara",
+  "description":"Offline-first infrastructure incident coordination",
+  "start_url":"/",
+  "display":"standalone",
+  "background_color":"#F3F7F8",
+  "theme_color":"#112D43",
+  "icons":[{"src":"/static/logo-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

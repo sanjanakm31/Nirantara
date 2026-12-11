@@ -1,0 +1,35 @@
+services:
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    expose:
+      - "3310"
+    healthcheck:
+      test: ["CMD-SHELL", "clamdcheck.sh || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+  nirantara:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      clamav:
+        condition: service_started
+    environment:
+      NIRANTARA_HOST: 0.0.0.0
+      NIRANTARA_PORT: 8765
+      NIRANTARA_DEMO_MODE: "true"
+      NIRANTARA_COOKIE_SECURE: "false"
+      NIRANTARA_DATABASE: /app/data/nirantara.db
+      NIRANTARA_SECRET_KEY: ${NIRANTARA_SECRET_KEY:-local-development-only-change-before-deployment}
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: 3310
+      NIRANTARA_MAP_STYLE: https://tiles.openfreemap.org/styles/positron
+      NIRANTARA_OSRM_BASE_URL: ${NIRANTARA_OSRM_BASE_URL:-}
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - nirantara_data:/app/data
+volumes:
+  nirantara_data:

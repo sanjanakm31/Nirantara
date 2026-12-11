@@ -1,0 +1,94 @@
+NIRANTARA DATABASE & TENANCY UPDATE
+===================================
+
+This is an OVERLAY update for your existing NIRANTARA folder.
+It is not a new standalone copy of your private working environment.
+
+WHAT THIS UPDATE ADDS
+---------------------
+- PostgreSQL 18 / PostGIS 3.7 schema and SQLAlchemy/Psycopg connection adapter.
+- Alembic version-controlled initial schema migration.
+- Organization-aware child tables and composite same-tenant foreign keys.
+- ENABLE + FORCE ROW LEVEL SECURITY on all 17 application tables.
+- Separate schema owner, migration role and restricted application role usage.
+- Signed HMAC tenant context. The signing key is generated locally and stored in
+  your existing private .env.db file by the migration runner.
+- Read-only SQLite inspection, transactional data import and migration report.
+- Automated tenant-isolation and privilege-boundary test harness.
+- Local PostgreSQL logical backup, isolated restore rehearsal and read-only
+  retention audit tools.
+
+FILES THAT ARE INTENTIONALLY NOT INCLUDED
+-----------------------------------------
+This archive does NOT contain or overwrite:
+- .env
+- .env.db
+- data/nirantara.db
+- Any SQLite backup or PostgreSQL dump
+- Your Docker named volume nirantara_pgdata
+- Your private evidence or quarantine files
+- Your existing .venv
+
+BEFORE STARTING
+---------------
+1. Stop NIRANTARA if it is running (CTRL+C in its terminal).
+2. Keep Docker Desktop running and confirm the existing nirantara-postgres
+   container is healthy.
+3. Keep the existing .env.db, data/nirantara.db and backup directories intact.
+4. Extract this ZIP directly into your existing NIRANTARA project folder:
+   C:\Users\sanjana\Downloads\NIRANTARA_Build\NIRANTARA
+   Allow Windows to merge folders and replace matching source/configuration files.
+   The archive excludes private files and databases, so it will not replace them.
+
+RUN THE DATABASE MIGRATION
+--------------------------
+1. Double-click MIGRATE_DATABASE_TO_POSTGRES.bat.
+2. The script checks Docker and the existing Python virtual environment.
+3. It takes a fresh SQLite backup and validates SQLite integrity and foreign keys.
+4. It copies evidence and quarantine folders into the backup directory.
+5. It installs the required application/development dependencies.
+6. It runs the existing SQLite-backed test suite.
+7. It installs pgcrypto using the bootstrap database identity if necessary.
+8. It creates NIRANTARA_TENANT_CONTEXT_SECRET in .env.db if it is missing.
+9. It applies the Alembic PostgreSQL/PostGIS migration.
+10. It imports the verified SQLite backup transactionally.
+11. It invalidates the old authentication session(s), so users must sign in again.
+12. It runs two-tenant RLS, composite-FK, signed-context and least-privilege tests.
+
+The migration script does NOT delete or modify your SQLite database. It refuses
+an import if app.organizations is already populated. If any step fails, do not
+switch the application to PostgreSQL. Keep SQLite as the working version and
+inspect the error and migration report first.
+
+AFTER THE MIGRATION SCRIPT SUCCEEDS
+-----------------------------------
+1. Review the generated postgres_migration_report.json in the fresh
+   NIRANTARA_BACKUP_PRE_CUTOVER_* folder.
+2. Double-click VERIFY_POSTGRES_RECOVERY.bat.
+   This creates a local logical PostgreSQL backup, restores it into a separate
+   temporary database, re-runs tenant-isolation tests and performs a read-only
+   retention audit. It does not delete business records.
+3. Only after migration, tenant tests, recovery rehearsal and manual API checks
+   pass, double-click RUN_NIRANTARA_POSTGRES_LOCAL.bat to test the application
+   against PostgreSQL on your own computer.
+4. Keep the original SQLite database and its backup until the PostgreSQL version
+   has been independently validated and a reviewed cutover is approved.
+
+IMPORTANT PRODUCTION BOUNDARY
+-----------------------------
+This update delivers a production-oriented local database schema, migration and
+verification tooling. It does NOT itself create a managed cloud database or prove
+that the complete product is approved for real infrastructure/public-safety use.
+
+A real production deployment still requires an authorized managed PostgreSQL
+service with automated backups and PITR, private networking, TLS, encryption,
+secrets management, approved backup retention and RPO/RTO, evidence-object backup
+and recovery, an external malware scanner, contracted map/routing services,
+email/push delivery, monitoring, penetration testing and operational acceptance.
+
+The local PostgreSQL backup/restore rehearsal is NOT managed point-in-time recovery.
+No paid AWS resource is provisioned by this archive. AWS Mumbai (ap-south-1) remains
+an optional future target and requires explicit budget and account approval.
+
+Do not expose the local Docker database port or the local development launcher to
+the public internet. Do not share .env.db or any database backup.

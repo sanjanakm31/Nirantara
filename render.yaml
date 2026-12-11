@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: nirantara-portfolio
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt -r requirements-dev.txt && python -m compileall -q app.py database.py migrations scripts && python -m alembic -c alembic.ini history && pytest -q
+    startCommand: python scripts/render_start.py
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      # Paste the Neon project-owner direct connection string into Render's
+      # one-time secret prompt. The startup script bootstraps least-privilege roles,
+      # then removes this owner credential before the web process starts.
+      - key: DATABASE_URL
+        sync: false
+      - key: NIRANTARA_DB_BACKEND
+        value: postgresql
+      - key: NIRANTARA_DEMO_MODE
+        value: "false"
+      - key: NIRANTARA_PUBLIC_DEMO
+        value: "true"
+      - key: NIRANTARA_COOKIE_SECURE
+        value: "true"
+      - key: NIRANTARA_SECRET_KEY
+        generateValue: true
+      - key: NIRANTARA_TENANT_CONTEXT_SECRET
+        generateValue: true
+      - key: NIRANTARA_APP_PASSWORD
+        generateValue: true
+      - key: NIRANTARA_MIGRATOR_PASSWORD
+        generateValue: true
+      - key: NIRANTARA_LOGIN_RATE_LIMIT
+        value: "5"
+      - key: NIRANTARA_LOGIN_RATE_WINDOW_SECONDS
+        value: "300"
+      - key: NIRANTARA_DB_POOL_SIZE
+        value: "3"
+      - key: NIRANTARA_DB_MAX_OVERFLOW
+        value: "1"
+      - key: NIRANTARA_DB_CONNECT_TIMEOUT
+        value: "10"
+

@@ -1,0 +1,28 @@
+NIRANTARA — START HERE
+
+LOCAL WINDOWS DEMO
+1) Extract this ZIP to a folder.
+2) Install Python 3.11 or newer (select Add Python to PATH).
+3) Double-click START_NIRANTARA.bat.
+4) The launcher creates .venv if needed, installs dependencies, starts the local SQLite demo and opens http://127.0.0.1:8765.
+5) Keep the terminal window open. Press Ctrl+C there to stop NIRANTARA.
+
+DEMO ACCOUNTS (ALL FOUR ROLES)
+Password: Nirantara!2026
+Technician:  asha.technician@nirantara.local
+Dispatcher:  rohan.dispatch@nirantara.local
+Supervisor:  meera.supervisor@nirantara.local
+Admin:       admin@nirantara.local
+
+PUBLIC PORTFOLIO DEPLOYMENT
+See DEPLOY_TO_RENDER.md. First create a Neon project in Singapore and copy its direct project-owner connection string. Then create an empty GitHub repository, double-click PUSH_TO_GITHUB.bat, and create a Render Blueprint from that repository. When Render prompts for DATABASE_URL, paste the private Neon connection string. The deployment imports fictional seed data only. Never upload .env, .env.db, local SQLite databases, backups, or real operational data.
+
+OFFLINE SYNC
+1) Sign in online, open Profile & Settings, and configure an offline unlock PIN (minimum 8 characters).
+2) While offline, supported incident creation, permitted status updates and repair submissions are encrypted and queued locally.
+3) After reconnecting, sign in online and unlock the queue if prompted. The app uploads evidence first where needed, pushes operations with idempotency keys, resolves conflicts only after review, refreshes the workspace and acknowledges the server cursor.
+4) A queued report is not delivered to dispatch until server acknowledgement; server acceptance is not dispatcher acknowledgement.
+5) Asset/team administration, assignment, supervisor approval and organization settings are not offline-editable. Browser data can be cleared, and map tiles/routing require connectivity.
+
+IMPORTANT
+This is a portfolio engineering demo, not a certified emergency-response or critical-infrastructure operations service. Attachments remain quarantined without a configured malware scanner. For detailed limits see PRODUCTION_READINESS.md, docs/OFFLINE_SYNC_PROTOCOL.md and docs/SECURE_EVIDENCE.md.

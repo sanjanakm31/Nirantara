@@ -1,0 +1,35 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local secrets and environment files
+.env*
+!.env.example
+!.env.db.example
+
+# Local databases, generated data and backups
+*.dump
+*.dump.sha256.txt
+*.sqlite
+*.sqlite3
+*.db
+!seed/nirantara_demo.sqlite
+backups/
+NIRANTARA_BACKUP_*/
+NIRANTARA_POSTGRES_BACKUPS/
+data/nirantara.db
+data/nirantara.sqlite
+data/quarantine/*
+!data/quarantine/.gitkeep
+data/evidence/*
+!data/evidence/.gitkeep
+
+# Runtime reports and logs
+seed/last_render_seed_report.json
+*.log
+*.pid
+.DS_Store
+Thumbs.db
