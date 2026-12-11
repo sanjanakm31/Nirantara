@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 import app as nirantara
+import evidence_storage
 
 
 @pytest.fixture
@@ -23,7 +24,7 @@ def clients(tmp_path, monkeypatch):
     # intentionally exercise the isolated local adapter and must not touch the
     # real private bucket or depend on network access.
     monkeypatch.setenv("NIRANTARA_EVIDENCE_STORAGE", "local")
-    nirantara.reset_client_for_tests()
+    evidence_storage.reset_client_for_tests()
     monkeypatch.setattr(nirantara, "DB_PATH", tmp_path / "nirantara-test.db")
     monkeypatch.setattr(nirantara, "DEMO_MODE", True)
     monkeypatch.setattr(nirantara, "SECRET_KEY", "qa-secret-key-" * 5)
