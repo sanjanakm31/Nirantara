@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     region: singapore
-    buildCommand: pip install --upgrade pip && pip install -r requirements.txt -r requirements-dev.txt && python -m compileall -q app.py database.py migrations scripts && python -m alembic -c alembic.ini history && env NIRANTARA_DB_BACKEND=sqlite pytest -q
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt -r requirements-dev.txt && python -m compileall -q app.py database.py migrations scripts && python -m alembic -c alembic.ini history && env NIRANTARA_DB_BACKEND=sqlite NIRANTARA_COOKIE_SECURE=false pytest -q
     startCommand: python scripts/render_start.py
     healthCheckPath: /api/health
     autoDeployTrigger: checksPass
