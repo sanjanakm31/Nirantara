@@ -943,10 +943,10 @@ def clamav_scan(data: bytes) -> tuple[str,str]:
                 if not chunk:
                     break
                 reply.extend(chunk)
-                if b"\\x00" in chunk:
+                if b"\x00" in chunk:
                     break
             result = reply.decode(errors="replace").strip()
-        verdict = result.rstrip("\\x00").strip()
+        verdict = result.rstrip("\x00").strip()
         if verdict.endswith(": OK"):
             return "VERIFIED_CLEAN", verdict
         if verdict.endswith(" FOUND"):
