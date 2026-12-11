@@ -49,7 +49,7 @@ def sign_in(client, email):
     return {"X-CSRF-Token": response.json()["csrf_token"]}, response.json()["user"]
 
 
-def test_core_operational_workflows(clients):
+def test_core_operational_workflows(clients, monkeypatch):
     admin_client, dispatcher_client, technician_client, supervisor_client = clients
 
     assert admin_client.get("/api/health").status_code == 200
@@ -137,6 +137,15 @@ def test_core_operational_workflows(clients):
         json={"status": "in_progress", "note": "QA work started"},
     )
     assert status.status_code == 200, status.text
+
+    # Evidence must be persisted in private quarantine before the scanner is called.
+    original_scanner = nirantara.clamav_scan
+
+    def assert_quarantined_before_scan(data):
+        assert any(quarantine.iterdir()), "Evidence was scanned before quarantine storage."
+        return original_scanner(data)
+
+    monkeypatch.setattr(nirantara, "clamav_scan", assert_quarantined_before_scan)
 
     # Valid image is accepted into quarantine when no scanner is configured.
     image = Image.new("RGB", (4, 4), (21, 156, 145))
