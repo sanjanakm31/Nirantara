@@ -15,6 +15,7 @@ import sqlite3
 import mimetypes
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
+from contextlib import asynccontextmanager
 from difflib import SequenceMatcher
 from typing import Any
 
@@ -60,7 +61,27 @@ CLAMAV_PORT = int(os.getenv("CLAMAV_PORT", "3310"))
 MAX_IMAGE = int(os.getenv("NIRANTARA_MAX_UPLOAD_MB", "15")) * 1024 * 1024
 MAX_PDF = int(os.getenv("NIRANTARA_MAX_PDF_MB", "20")) * 1024 * 1024
 
-app = FastAPI(title="Nirantara Infrastructure Operations", version="1.2.0", docs_url="/api/docs", redoc_url=None)
+@asynccontextmanager
+async def app_lifespan(_: FastAPI):
+    """Validate deployment prerequisites and initialize the selected database backend."""
+    validate_storage_config()
+    if not DEMO_MODE and (SECRET_KEY == "local-development-only-change-before-deployment" or len(SECRET_KEY) < 32):
+        raise RuntimeError("Production requires a strong NIRANTARA_SECRET_KEY of at least 32 characters.")
+    if DB_BACKEND == "postgresql":
+        verify_postgres_schema()
+    else:
+        init_db()
+        seed_data()
+    yield
+
+
+app = FastAPI(
+    title="Nirantara Infrastructure Operations",
+    version="1.2.0",
+    docs_url="/api/docs",
+    redoc_url=None,
+    lifespan=app_lifespan,
+)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 
 # Lightweight per-process login throttling. For multi-instance production deployments,
@@ -365,17 +386,6 @@ def seed_data() -> None:
         con.execute("INSERT INTO notifications(id,organization_id,user_id,role_target,title,body,severity,created_at) VALUES(?,?,?,?,?,?,?,?)",(str(uuid.uuid4()),org,uid,None,"Welcome to Nirantara",f"Your {role} workspace is ready. This local environment contains synthetic demonstration records.","info",now_iso()))
     con.commit(); con.close()
 
-
-@app.on_event("startup")
-def startup() -> None:
-    validate_storage_config()
-    if not DEMO_MODE and (SECRET_KEY == "local-development-only-change-before-deployment" or len(SECRET_KEY) < 32):
-        raise RuntimeError("Production requires a strong NIRANTARA_SECRET_KEY of at least 32 characters.")
-    if DB_BACKEND == "postgresql":
-        verify_postgres_schema()
-    else:
-        init_db()
-        seed_data()
 
 
 def get_user(request: Request, required: bool = True) -> dict[str, Any] | None:
