@@ -937,10 +937,21 @@ def clamav_scan(data: bytes) -> tuple[str,str]:
             for i in range(0,len(data),1024*1024):
                 chunk=data[i:i+1024*1024]; sock.sendall(len(chunk).to_bytes(4,"big")+chunk)
             sock.sendall((0).to_bytes(4,"big"))
-            result=sock.recv(4096).decode(errors="replace")
-        if "OK" in result: return "VERIFIED_CLEAN", result.strip()
-        if "FOUND" in result: return "REJECTED", result.strip()
-        return "PENDING_SCAN", result.strip()
+            reply = bytearray()
+            while len(reply) < 4096:
+                chunk = sock.recv(min(512, 4096 - len(reply)))
+                if not chunk:
+                    break
+                reply.extend(chunk)
+                if b"\\x00" in chunk:
+                    break
+            result = reply.decode(errors="replace").strip()
+        verdict = result.rstrip("\\x00").strip()
+        if verdict.endswith(": OK"):
+            return "VERIFIED_CLEAN", verdict
+        if verdict.endswith(" FOUND"):
+            return "REJECTED", verdict
+        return "PENDING_SCAN", verdict
     except Exception as exc:
         return "PENDING_SCAN", f"Scanner unavailable: {type(exc).__name__}"
 
