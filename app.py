@@ -975,10 +975,10 @@ def upload_attachment(incident_id: str,request: Request,file: UploadFile=File(..
         con.close(); return {"id":prior['id'],"original_name":prior['original_name'],"security_state":prior['security_state'],"sha256":prior['sha256'],"size_bytes":prior['size_bytes'],"idempotent":True}
     aid=str(uuid.uuid4()); stored=f"{aid}{suffix}"
     ctype=mimetypes.guess_type(name)[0] or "application/octet-stream"
-    security_state,scan_note=clamav_scan(data)
     try:
-        # Evidence is always written to a private quarantine location first.
+        # Persist the untrusted object in private quarantine before scanning it.
         store_quarantine(stored,data,ctype,sha,QUARANTINE)
+        security_state,scan_note=clamav_scan(data)
         if security_state=="VERIFIED_CLEAN":
             promote_quarantine(stored,QUARANTINE,EVIDENCE)
     except Exception as exc:
