@@ -167,7 +167,14 @@ def validate_storage_config() -> dict[str, Any]:
     secret_key = os.getenv("EVIDENCE_S3_SECRET_ACCESS_KEY") or os.getenv("AWS_SECRET_ACCESS_KEY")
     if not access_key or not secret_key:
         raise RuntimeError("S3 evidence storage requires a private access key ID and secret access key.")
-    _s3_client()
+    try:
+        # Validate that the configured endpoint, bucket and scoped credentials can
+        # actually reach the bucket before the application starts accepting traffic.
+        _s3_client().head_bucket(Bucket=_bucket())
+    except Exception as exc:
+        raise RuntimeError(
+            "Configured evidence bucket is unreachable or the credentials lack bucket access."
+        ) from exc
     return {"backend": "s3", "ready": True}
 
 
