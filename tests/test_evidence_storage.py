@@ -11,6 +11,10 @@ class FakeS3:
         self.calls = []
         self.objects = {}
 
+    def head_bucket(self, **kwargs):
+        self.calls.append(("head_bucket", kwargs))
+        return {}
+
     def put_object(self, **kwargs):
         self.calls.append(("put_object", kwargs))
         self.objects[(kwargs["Bucket"], kwargs["Key"])] = kwargs["Body"]
@@ -43,6 +47,7 @@ def test_s3_evidence_is_quarantined_promoted_and_never_public(monkeypatch, tmp_p
     name = "123e4567-e89b-12d3-a456-426614174000.png"
     data = b"synthetic-evidence-bytes"
     store.validate_storage_config()
+    assert ("head_bucket", {"Bucket": "nirantara-private-test"}) in fake.calls
     store.store_quarantine(name, data, "image/png", "abc123", tmp_path / "quarantine")
 
     put = next(kwargs for action, kwargs in fake.calls if action == "put_object")
@@ -70,3 +75,23 @@ def test_s3_storage_requires_private_bucket_credentials(monkeypatch):
         assert "private access key ID" in str(exc)
     else:
         raise AssertionError("Misconfigured S3 evidence storage did not fail closed.")
+
+
+
+def test_s3_storage_fails_startup_when_bucket_access_is_denied(monkeypatch):
+    class DeniedS3(FakeS3):
+        def head_bucket(self, **kwargs):
+            raise PermissionError("access denied")
+
+    monkeypatch.setenv("NIRANTARA_EVIDENCE_STORAGE", "s3")
+    monkeypatch.setenv("EVIDENCE_S3_BUCKET", "private-bucket")
+    monkeypatch.setenv("EVIDENCE_S3_ACCESS_KEY_ID", "test-access-key")
+    monkeypatch.setenv("EVIDENCE_S3_SECRET_ACCESS_KEY", "test-secret-key")
+    monkeypatch.setattr(store, "_CLIENT", DeniedS3())
+
+    try:
+        store.validate_storage_config()
+    except RuntimeError as exc:
+        assert "bucket is unreachable" in str(exc)
+    else:
+        raise AssertionError("Bucket access denial did not stop startup.")
