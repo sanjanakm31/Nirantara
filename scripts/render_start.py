@@ -18,6 +18,11 @@ from dotenv import load_dotenv
 from sqlalchemy.engine import URL, make_url
 
 BASE = Path(__file__).resolve().parents[1]
+# When this file is launched as "python scripts/render_start.py", Python puts
+# the scripts/ directory (not the repository root) at sys.path[0]. Add the
+# project root explicitly so the top-level "app" module is importable.
+if str(BASE) not in sys.path:
+    sys.path.insert(0, str(BASE))
 load_dotenv(BASE / ".env", override=False)
 
 OWNER_ROLE = "nirantara_owner"
@@ -311,8 +316,12 @@ def main() -> None:
     port = int(os.getenv("PORT", "10000"))
     print("Database schema, seed state and tenant isolation checks completed.", flush=True)
     print(f"Starting NIRANTARA on 0.0.0.0:{port}.", flush=True)
+    # Import the ASGI object directly. This also exposes the original Python
+    # traceback if an application dependency or module-level initializer fails.
+    from app import app as application
+
     uvicorn.run(
-        "app:app",
+        application,
         host="0.0.0.0",
         port=port,
         proxy_headers=True,
