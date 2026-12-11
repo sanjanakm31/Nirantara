@@ -26,7 +26,7 @@ NOT RUN / NOT VERIFIED IN THIS BUILD ENVIRONMENT:
 - Live PostgreSQL role bootstrap, PostGIS extension creation, Alembic upgrade, Postgres API test suite and RLS verification against Render/Neon.
 - Live object-storage bucket permissions/encryption and ClamAV provider health.
 - Browser/device E2E on supported Windows, Android and iOS hardware; Chromium navigation was blocked by the build environment.
-- Live Render deployment, GitHub push or URL creation (requires account authentication).
+- Current Render redeployment of the latest source commit and live environment configuration were not independently confirmed during this repository audit; previously shared health response showed the service answering successfully. R2 bucket permissions and live ClamAV provider health still require deployment-level checks.
 - User's private local SQLite-to-PostgreSQL migration; .env.db, local Docker volume and user DB were not accessed.
 - Managed PITR/restore drill, distributed rate limiting, central monitoring, independent pentest, privacy review, safety certification or organizational operational acceptance.
 
