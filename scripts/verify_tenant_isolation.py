@@ -30,6 +30,14 @@ def set_tenant_context(conn, tenant_id: str) -> None:
     )
 
 
+def fetch_named_row(cursor) -> dict:
+    """Convert a Psycopg tuple row into a mapping using its result column names."""
+    row = cursor.fetchone()
+    if row is None:
+        return {}
+    return dict(zip((column.name for column in cursor.description), row))
+
+
 def url_for(user: str, password_key: str) -> str:
     explicit_key = "NIRANTARA_MIGRATOR_DATABASE_URL" if user == "nirantara_migrator" else "NIRANTARA_DATABASE_URL"
     explicit = os.getenv(explicit_key, "").strip()
@@ -93,7 +101,7 @@ def main() -> None:
 
     try:
         with psycopg.connect(app_url, connect_timeout=8) as app_conn:
-            role_checks = app_conn.execute("""
+            role_cursor = app_conn.execute("""
                 SELECT
                     (SELECT rolbypassrls FROM pg_roles WHERE rolname = current_user) AS bypass_rls,
                     has_table_privilege(current_user, 'app.sessions', 'SELECT') AS can_read_sessions,
@@ -115,7 +123,8 @@ def main() -> None:
                     has_table_privilege(current_user, 'app.sync_change_log', 'DELETE') AS can_delete_sync_change_log,
                     has_function_privilege(current_user, 'app.auth_session_lookup(text)', 'EXECUTE') AS can_lookup_session,
                     has_function_privilege(current_user, 'app.auth_delete_session(text,text,text)', 'EXECUTE') AS can_revoke_session
-            """).fetchone()
+            """)
+            role_checks = fetch_named_row(role_cursor)
             if (
                 role_checks["bypass_rls"]
                 or role_checks["can_read_sessions"]
@@ -140,14 +149,15 @@ def main() -> None:
             ):
                 raise AssertionError(f"Runtime authentication/column privilege boundary is incorrect: {role_checks}")
 
-            rls_checks = app_conn.execute("""
+            rls_cursor = app_conn.execute("""
                 SELECT count(*) AS protected_tables,
                        count(*) FILTER (WHERE c.relrowsecurity AND c.relforcerowsecurity) AS forced_tables
                 FROM pg_class c
                 JOIN pg_namespace n ON n.oid = c.relnamespace
                 WHERE n.nspname = 'app' AND c.relkind = 'r'
                   AND c.relname NOT IN ('alembic_version','tenant_context_secrets')
-            """).fetchone()
+            """)
+            rls_checks = fetch_named_row(rls_cursor)
             if rls_checks["protected_tables"] != 19 or rls_checks["forced_tables"] != 19:
                 raise AssertionError(f"Expected 19 forced-RLS application tables; found {rls_checks}")
             with app_conn.transaction():
