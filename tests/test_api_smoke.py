@@ -142,7 +142,7 @@ def test_core_operational_workflows(clients, monkeypatch):
     original_scanner = nirantara.clamav_scan
 
     def assert_quarantined_before_scan(data):
-        assert any(quarantine.iterdir()), "Evidence was scanned before quarantine storage."
+        assert any(nirantara.QUARANTINE.iterdir()), "Evidence was scanned before quarantine storage."
         return original_scanner(data)
 
     monkeypatch.setattr(nirantara, "clamav_scan", assert_quarantined_before_scan)
