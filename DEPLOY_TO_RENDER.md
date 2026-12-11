@@ -72,7 +72,7 @@ Leave `EVIDENCE_S3_SERVER_SIDE_ENCRYPTION` unset for R2 unless Cloudflare's curr
 4. Configure the malware scanner described below, then confirm a clean test file moves to `nirantara/evidence/` and can be downloaded only by an authorized user.
 5. Confirm that an unscanned, rejected or checksum-mismatched file cannot be downloaded or used to approve a repair.
 
-R2 includes a monthly free allowance for Standard storage and operations, but overage usage can be billed. Check the [current R2 pricing](https://developers.cloudflare.com/r2/pricing/) and account billing settings before use. Free usage is not an unlimited zero-cost guarantee.
+R2's current Standard free allowance is 10 GB-month storage, 1 million Class A operations and 10 million Class B operations per month; Internet egress is free. Infrequent Access is not included in the free tier. Usage above the allowance can be billed. Cloudflare has announced that Standard storage for new pay-as-you-go subscriptions created on or after January 1, 2027 will be $0.0185/GB-month; existing pay-as-you-go subscriptions created before that date keep the $0.015 rate until March 15, 2027, then move to $0.0185. Check the [current R2 pricing](https://developers.cloudflare.com/r2/pricing/) and account billing settings before use. Free usage is not an unlimited zero-cost guarantee.
 
 ### Configure malware scanning separately
 
