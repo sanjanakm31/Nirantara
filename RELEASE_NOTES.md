@@ -16,12 +16,13 @@ This release consolidates the three portfolio pillars: offline synchronization, 
 - Windows local launcher, GitHub push helper, CI and Render + Neon deployment documentation.
 - System architecture diagram, reviewer-oriented portfolio walkthrough, and Cloudflare R2 configuration guide.
 - Evidence is persisted in quarantine before the scanner is invoked; only an exact ClamAV `: OK` verdict is accepted, replies are read until the NUL terminator, and uncertain responses remain pending.
+- Selecting S3-compatible evidence storage triggers a startup `HeadBucket` access check; unreachable buckets or denied credentials stop application startup.
 - FastAPI initialization uses the lifespan interface; CI uses Node 24-compatible GitHub Actions, read-only repository token permissions, dependency consistency checks and Python test compilation.
 - PWA shell cache version bumped so installed browsers re-fetch the updated release assets.
 
 ## Automated verification in the build environment
 
-- `pytest -q`: **28 passed** (1 remaining Starlette/httpx TestClient deprecation warning); GitHub Actions run #26 passed.
+- `pytest -q`: **29 passed** (1 remaining Starlette/httpx TestClient deprecation warning); GitHub Actions run #30 passed.
 - `python -m pip check`: passed.
 - Python compilation for app/database/migrations/scripts: passed.
 - Alembic graph resolution: `0001_postgres_tenant_schema -> 0002_offline_sync` (head) passed.
