@@ -147,12 +147,12 @@ def bootstrap_database(admin_dsn: str, app_password: str, migrator_password: str
             }
             if OWNER_ROLE not in present:
                 conn.execute(
-                    sql.SQL("CREATE ROLE {} NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS").format(
+                    sql.SQL("CREATE ROLE {} NOLOGIN").format(
                         sql.Identifier(OWNER_ROLE)
                     )
                 )
             conn.execute(
-                sql.SQL("ALTER ROLE {} NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS").format(
+                sql.SQL("ALTER ROLE {} NOLOGIN").format(
                     sql.Identifier(OWNER_ROLE)
                 )
             )
@@ -160,13 +160,13 @@ def bootstrap_database(admin_dsn: str, app_password: str, migrator_password: str
             for role_name, password in ((MIGRATOR_ROLE, migrator_password), (APP_ROLE, app_password)):
                 if role_name not in present:
                     conn.execute(
-                        sql.SQL("CREATE ROLE {} LOGIN PASSWORD {} NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS").format(
+                        sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(
                             sql.Identifier(role_name), sql.Literal(password)
                         )
                     )
                 else:
                     conn.execute(
-                        sql.SQL("ALTER ROLE {} WITH LOGIN PASSWORD {} NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS").format(
+                        sql.SQL("ALTER ROLE {} WITH LOGIN PASSWORD {}").format(
                             sql.Identifier(role_name), sql.Literal(password)
                         )
                     )
