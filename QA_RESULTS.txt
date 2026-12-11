@@ -3,8 +3,8 @@ Generated: 2026-12-11
 
 PASS  CI dependency consistency check: python -m pip check.
 PASS  CI source-scope permissions: workflow token has contents: read only.
-PASS  GitHub Actions run #19: full CI pipeline passed after quarantine-before-scan regression coverage was added.
-PASS  Automated API/database/storage/bootstrap tests: pytest -q (26 passed; 1 remaining Starlette/httpx TestClient deprecation warning).
+PASS  GitHub Actions run #26: full CI pipeline passed after quarantine-before-scan and strict/fragmented scanner-reply regression coverage was added.
+PASS  Automated API/database/storage/bootstrap tests: pytest -q (28 passed; 1 remaining Starlette/httpx TestClient deprecation warning).
 PASS  FastAPI startup validation uses the lifespan interface; deprecated startup event hook removed.
 PASS  Python compileall: app.py, database.py, migrations and scripts.
 PASS  Frontend JavaScript syntax: node --check static/app.js.
@@ -15,6 +15,7 @@ PASS  Synthetic seed content: 1 fictional organization, 4 role accounts, 3 teams
 PASS  Migration importer read/transform validation: all 19 source tables found and validated.
 PASS  Offline sync API tests: incident create, idempotent replay, payload hash tamper rejection, status rebase/conflict, explicit retry, repair submission/evidence ordering, cursor pull/ack, monotonic cursor and device revocation/identity isolation.
 PASS  Evidence workflow tests: quarantine blocks downloads, verified downloads pass, SHA-256 mismatch blocks download, fake S3 private quarantine/promote and missing credentials fail closed.
+PASS  ClamAV wire-protocol tests: fragmented replies are read fully; only exact clean verdicts are accepted.
 PASS  ClamAV decision logic tests: clean verdict accepted, malware verdict rejected, and missing/unavailable scanner fail closed.
 PASS  Core role/geo workflow API tests: role enforcement, asset QR generation/resolution, team assignment, supervisor review and API smoke workflows.
 PASS  Render/Neon startup helper unit tests: PostgreSQL URL normalization/TLS, role URL construction, stable tenant secret expansion, Neon admin-role detection and removal of bootstrap credentials before web runtime.
