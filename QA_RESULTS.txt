@@ -1,7 +1,8 @@
 NIRANTARA PORTFOLIO RELEASE 1.2.0 — QA RESULTS
 Generated: 2026-12-11
 
-PASS  Automated API/database/storage/bootstrap tests: pytest -q (22 passed; 2 FastAPI lifespan deprecation warnings).
+PASS  GitHub Actions run #10: CI workflow completed successfully after the four scanner decision tests were added.
+PASS  Automated API/database/storage/bootstrap tests: pytest -q (26 passed; 3 framework/dependency deprecation warnings).
 PASS  Python compileall: app.py, database.py, migrations and scripts.
 PASS  Frontend JavaScript syntax: node --check static/app.js.
 PASS  PWA service-worker cache version incremented to v3 to force refreshed app assets after upgrade.
@@ -11,6 +12,7 @@ PASS  Synthetic seed content: 1 fictional organization, 4 role accounts, 3 teams
 PASS  Migration importer read/transform validation: all 19 source tables found and validated.
 PASS  Offline sync API tests: incident create, idempotent replay, payload hash tamper rejection, status rebase/conflict, explicit retry, repair submission/evidence ordering, cursor pull/ack, monotonic cursor and device revocation/identity isolation.
 PASS  Evidence workflow tests: quarantine blocks downloads, verified downloads pass, SHA-256 mismatch blocks download, fake S3 private quarantine/promote and missing credentials fail closed.
+PASS  ClamAV decision logic tests: clean verdict accepted, malware verdict rejected, and missing/unavailable scanner fail closed.
 PASS  Core role/geo workflow API tests: role enforcement, asset QR generation/resolution, team assignment, supervisor review and API smoke workflows.
 PASS  Render/Neon startup helper unit tests: PostgreSQL URL normalization/TLS, role URL construction, stable tenant secret expansion, Neon admin-role detection and removal of bootstrap credentials before web runtime.
 PASS  Alembic graph: revision history resolves from 0001_postgres_tenant_schema to 0002_offline_sync (head).
