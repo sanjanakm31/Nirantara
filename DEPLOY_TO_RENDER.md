@@ -36,21 +36,49 @@ The helper stages the source, checks that private environment/database files are
 
 Render web services must bind to `0.0.0.0` and the assigned `PORT`; the included startup script does this. The app is configured for the Singapore Render region to reduce latency to a Singapore Neon project. Render's `sync: false` environment variable prompts for the database URL during Blueprint creation; see the [Blueprint YAML reference](https://render.com/docs/blueprint-spec).
 
-## 4. Configure evidence storage for a durable cloud demo (recommended)
+## 4. Configure durable cloud evidence storage (Cloudflare R2)
 
-The application defaults to local disk for a zero-configuration preview. Render's web filesystem is ephemeral, so evidence files saved only to local disk are not durable across restarts/redeployments. For durable evidence, create a **private** S3-compatible bucket (for example, Cloudflare R2 or AWS S3), block all public access, enable the provider's encryption-at-rest setting, and create a least-privilege service credential scoped to this bucket. Add these environment variables to the Render web service (never commit them):
+The application defaults to local disk for a zero-configuration preview. Render's web filesystem is ephemeral, so evidence files saved only to local disk are not durable across restarts/redeployments. Configure Cloudflare R2 before collecting evidence that must persist.
+
+### Create a private bucket and scoped credentials
+
+1. Open the [Cloudflare Dashboard](https://dash.cloudflare.com/) and go to **Storage & databases → R2 object storage**.
+2. Create a bucket named `nirantara-evidence` (or another unique lowercase bucket name).
+3. Keep the bucket private. Do not enable public bucket access, an R2.dev public URL, or a public custom domain for this evidence bucket.
+4. Open **Manage R2 API Tokens** and create an API token with **Object Read & Write** permissions, scoped to this bucket only.
+5. Copy the Access Key ID and Secret Access Key when Cloudflare displays them. Keep the secret private; Cloudflare does not show it again.
+6. Copy the account-level S3 API endpoint. Its form is `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`. The account ID is available in the Cloudflare dashboard.
+7. R2's S3-compatible region value is `auto`.
+
+### Add environment variables to Render
+
+Open the `nirantara-portfolio` web service → **Environment** and add the following values. Never commit credentials or paste them into GitHub, screenshots or chat.
 
 - `NIRANTARA_EVIDENCE_STORAGE=s3`
-- `EVIDENCE_S3_BUCKET=<private bucket name>`
-- `EVIDENCE_S3_ENDPOINT_URL=<provider S3 endpoint>` (omit for AWS S3)
-- `EVIDENCE_S3_REGION=<provider region>` (R2 commonly uses `auto`)
-- `EVIDENCE_S3_ACCESS_KEY_ID=<private bucket credential>`
-- `EVIDENCE_S3_SECRET_ACCESS_KEY=<private bucket secret>`
+- `EVIDENCE_S3_BUCKET=nirantara-evidence` (or your actual bucket name)
+- `EVIDENCE_S3_ENDPOINT_URL=https://<ACCOUNT_ID>.r2.cloudflarestorage.com`
+- `EVIDENCE_S3_REGION=auto`
+- `EVIDENCE_S3_ACCESS_KEY_ID=<R2 Access Key ID>`
+- `EVIDENCE_S3_SECRET_ACCESS_KEY=<R2 Secret Access Key>`
 - `EVIDENCE_S3_PREFIX=nirantara`
 
-Optional: set `EVIDENCE_S3_SERVER_SIDE_ENCRYPTION=AES256` only where the selected provider supports that header. The application never creates a public ACL or direct public download URL; all downloads pass through authenticated tenant/role authorization and SHA-256 verification.
+Leave `EVIDENCE_S3_SERVER_SIDE_ENCRYPTION` unset for R2 unless Cloudflare's current S3 compatibility documentation explicitly requires a supported server-side-encryption header. Save the variables and redeploy the Render service. The application uses private object keys and authenticated API downloads; it does not issue public object URLs.
 
-Configure a healthy ClamAV-compatible scanning service separately and set `CLAMAV_HOST` and `CLAMAV_PORT`. Without a scanner, accepted uploads remain `PENDING_SCAN`; repair approval is intentionally blocked. A public demo without object storage/scanning is safe for workflow exploration but does not demonstrate the full verified-evidence lifecycle.
+### Verify persistence before calling it complete
+
+1. Upload a harmless synthetic image through a test incident.
+2. Confirm that the object appears only under the `nirantara/quarantine/` prefix in the private R2 bucket.
+3. Restart/redeploy the Render service and confirm the quarantined object still exists.
+4. Configure the malware scanner described below, then confirm a clean test file moves to `nirantara/evidence/` and can be downloaded only by an authorized user.
+5. Confirm that an unscanned, rejected or checksum-mismatched file cannot be downloaded or used to approve a repair.
+
+R2 includes a monthly free allowance for Standard storage and operations, but overage usage can be billed. Check the [current R2 pricing](https://developers.cloudflare.com/r2/pricing/) and account billing settings before use. Free usage is not an unlimited zero-cost guarantee.
+
+### Configure malware scanning separately
+
+R2 stores objects; it does not provide the ClamAV scanning service used by this application. Deploy a private ClamAV-compatible scanner separately and set `CLAMAV_HOST` and `CLAMAV_PORT` on Render. Restrict scanner access to the application network and do not expose the ClamAV TCP port publicly.
+
+Without a healthy scanner, accepted uploads remain `PENDING_SCAN`; repair approval is intentionally blocked. Do not describe the verified-evidence lifecycle as active until a real R2 bucket and scanner have passed the live upload, promotion, persistence and download checks.
 
 ## 5. Costs and free-tier limits — read before applying
 
