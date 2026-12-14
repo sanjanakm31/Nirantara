@@ -6,9 +6,9 @@ This guide is for portfolio reviewers and interview demonstrations. The hosted e
 
 ## 1. Sign in
 
-Open the live preview and select one of the four role shortcuts on the sign-in page:
+Open the live preview and select **Try technician demo** for direct access. For another role, choose its shortcut and then select **Sign in**:
 
-- Technician — `asha.technician@nirantara.local`
+- Try technician demo — `asha.technician@nirantara.local`
 - Dispatcher — `rohan.dispatch@nirantara.local`
 - Supervisor — `meera.supervisor@nirantara.local`
 - Administrator — `admin@nirantara.local`
@@ -31,14 +31,16 @@ Some actions may be restricted by the current record state or role. The demo con
 
 Offline support is implemented for the defined version-1 operation set: incident creation, supported status changes and repair submission.
 
-A controlled demonstration can use browser developer tools to simulate a network disconnect:
+[Watch the recorded walkthrough](https://nirantara-portfolio.onrender.com/static/demo/offline-walkthrough.mp4). It was captured against a local instance with fictional records.
+
+To repeat the flow locally, use your browser’s developer tools to simulate a network disconnect:
 
 1. Sign in while online and open the technician workspace.
-2. Configure the offline vault when prompted, using a demonstration-only PIN.
+2. Open **My profile** and enable offline unlock using a demonstration-only PIN.
 3. Disconnect the browser network.
 4. Create a fictional incident or perform a supported offline action.
-5. Reconnect and open the synchronization centre.
-6. Explain the operation ID, idempotent retry, version conflict and explicit server-acknowledgement model.
+5. Open **Sync centre** and confirm that the report is pending.
+6. Reconnect. Look for the server acknowledgement and confirm the local queue is empty.
 
 Do not use the public shared demo for sensitive records. Browser storage can be cleared by the browser or operating system; PIN encryption is not a substitute for managed device security.
 

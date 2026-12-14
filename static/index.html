@@ -8,9 +8,8 @@
   <title>Nirantara | Infrastructure Operations</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/static/logo-mark.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://unpkg.com" />
   <link rel="preconnect" href="https://tiles.openfreemap.org" />
-  <link href="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css" rel="stylesheet" />
+  <link href="/static/vendor/maplibre-gl/maplibre-gl.css" rel="stylesheet" />
   <link href="/static/styles.css" rel="stylesheet" />
 </head>
 <body>
@@ -28,10 +27,10 @@
         <div class="eyebrow">PORTFOLIO SANDBOX</div><h2>Explore Nirantara</h2><p class="muted">Sign in with one of the role-based demonstration identities.</p>
         <label for="login-email">Work email</label><input id="login-email" type="email" autocomplete="username" placeholder="name@organization.com" required />
         <label for="login-password">Password</label><div class="password-wrap"><input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required/><button type="button" class="icon-button password-toggle" data-action="toggle-password" aria-label="Show password">◉</button></div>
-        <div class="login-error" id="login-error"></div>
+        <div class="login-error" id="login-error" role="alert"></div>
         <button class="btn btn-primary btn-wide" type="submit" id="login-submit">Sign in <span>→</span></button>
-        <div id="demo-account-box" class="demo-account-box"><div class="demo-account-head"><span class="demo-tag">PUBLIC PORTFOLIO DEMO</span><span class="muted tiny">Four role-based identities</span></div><div class="demo-accounts">
-          <button type="button" data-demo-email="asha.technician@nirantara.local">Technician <span>↗</span></button>
+        <div id="demo-account-box" class="demo-account-box hidden"><div class="demo-account-head"><span class="demo-tag">PUBLIC PORTFOLIO DEMO</span><span class="muted tiny">Four role-based identities</span></div><div class="demo-accounts">
+          <button type="button" id="technician-demo" data-demo-email="asha.technician@nirantara.local">Try technician demo <span>↗</span></button>
           <button type="button" data-demo-email="rohan.dispatch@nirantara.local">Dispatcher <span>↗</span></button>
           <button type="button" data-demo-email="meera.supervisor@nirantara.local">Supervisor <span>↗</span></button>
           <button type="button" data-demo-email="admin@nirantara.local">Admin <span>↗</span></button>
@@ -58,7 +57,6 @@
   <nav id="mobile-bottom-nav" class="mobile-bottom-nav hidden" aria-label="Mobile navigation"></nav>
   <div id="modal-root"></div>
   <div id="mobile-nav-overlay" class="mobile-nav-overlay hidden"></div>
-  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
   <script type="module" src="/static/app.js"></script>
 </body>
 </html>

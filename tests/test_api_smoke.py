@@ -55,6 +55,32 @@ def sign_in(client, email):
     return {"X-CSRF-Token": response.json()["csrf_token"]}, response.json()["user"]
 
 
+def test_overview_shows_assignments_and_prioritizes_active_incidents(clients):
+    _, dispatcher, _, _ = clients
+    sign_in(dispatcher, "rohan.dispatch@nirantara.local")
+
+    response = dispatcher.get("/api/overview")
+    assert response.status_code == 200, response.text
+    overview = response.json()
+    incident_register = dispatcher.get("/api/incidents").json()
+    assert overview["incidents"]
+    assert overview["incidents"] == sorted(
+        overview["incidents"], key=lambda incident: incident["created_at"], reverse=True
+    )
+    assigned = next(incident for incident in incident_register if incident["team_id"])
+    recent_by_id = {incident["id"]: incident for incident in overview["incidents"]}
+    assert recent_by_id[assigned["id"]]["team_name"] == assigned["team_name"]
+
+    queue = overview["priority_incidents"]
+    assert queue[0]["priority"] == "critical"
+    expected_ids = [
+        incident["id"]
+        for incident in incident_register
+        if incident["status"] not in {"closed", "cancelled", "duplicate"}
+    ][:5]
+    assert [incident["id"] for incident in queue] == expected_ids
+
+
 def test_core_operational_workflows(clients, monkeypatch):
     admin_client, dispatcher_client, technician_client, supervisor_client = clients
 

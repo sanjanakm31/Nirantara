@@ -621,13 +621,18 @@ def overview(user=Depends(current_user)):
     scope="organization_id=?"; params=[org]
     if user['role']=="technician":
         scope += " AND (reporter_id=? OR primary_technician_id=?)"; params += [user['id'],user['id']]
-    rows=con.execute(f"SELECT * FROM incidents WHERE {scope}",params).fetchall()
+    rows=con.execute(f"SELECT * FROM incidents WHERE {scope} ORDER BY created_at DESC, id",params).fetchall()
     incidents=[dict(r) for r in rows]
     count=lambda fn:sum(1 for i in incidents if fn(i))
     teams=con.execute("SELECT * FROM teams WHERE organization_id=?",(org,)).fetchall()
-    pending=con.execute("SELECT COUNT(*) FROM idempotency_records WHERE organization_id=?",(org,)).fetchone()[0]
+    team_names = {team["id"]: team["name"] for team in teams}
+    for incident in incidents:
+        incident["team_name"] = team_names.get(incident["team_id"])
+    priority_order = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+    active_incidents = (i for i in incidents if i["status"] not in ("closed", "cancelled", "duplicate"))
+    priority_incidents = sorted(active_incidents, key=lambda i: priority_order.get(i["priority"], 4))[:5]
     notifs=con.execute("SELECT COUNT(*) FROM notifications WHERE organization_id=? AND acknowledged=0 AND (user_id=? OR role_target=? OR (user_id IS NULL AND role_target IS NULL))",(org,user['id'],user['role'])).fetchone()[0]
-    out={"active":count(lambda i:i['status'] not in ('closed','cancelled','duplicate')),"critical":count(lambda i:i['priority']=='critical' and i['status'] not in ('closed','cancelled','duplicate')),"awaiting_assignment":count(lambda i:not i['team_id'] and i['status'] not in ('closed','cancelled','duplicate')),"resolved_today":count(lambda i:i['status']=='closed' and i['updated_at'][:10]==now_iso()[:10]),"teams_available":sum(1 for t in teams if t['availability']=='available'),"incidents":incidents[:100],"teams":[dict(t) for t in teams],"unread_notifications":notifs,"server_known_pending":0,"offline_devices":0}
+    out={"active":count(lambda i:i['status'] not in ('closed','cancelled','duplicate')),"critical":count(lambda i:i['priority']=='critical' and i['status'] not in ('closed','cancelled','duplicate')),"awaiting_assignment":count(lambda i:not i['team_id'] and i['status'] not in ('closed','cancelled','duplicate')),"resolved_today":count(lambda i:i['status']=='closed' and i['updated_at'][:10]==now_iso()[:10]),"teams_available":sum(1 for t in teams if t['availability']=='available'),"incidents":incidents[:100],"priority_incidents":priority_incidents,"teams":[dict(t) for t in teams],"unread_notifications":notifs,"server_known_pending":0,"offline_devices":0}
     con.close(); return out
 
 @app.get("/api/incidents")
@@ -639,7 +644,7 @@ def list_incidents(request: Request, status: str|None=None, priority: str|None=N
     if priority: sql+=" AND priority=?"; args.append(priority)
     if category: sql+=" AND category=?"; args.append(category)
     if q: sql+=" AND (title LIKE ? OR description LIKE ? OR id LIKE ? OR location_label LIKE ?)"; args += [f"%{q}%"]*4
-    sql+=" ORDER BY CASE priority WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, created_at DESC LIMIT 500"
+    sql+=" ORDER BY CASE priority WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, created_at DESC, id LIMIT 500"
     rows=con.execute(sql,args).fetchall(); result=[incident_public(r,con) for r in rows]; con.close(); return result
 
 class IncidentBody(BaseModel):

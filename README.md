@@ -4,6 +4,10 @@
 
 [![NIRANTARA CI](https://github.com/sanjanakm31/Nirantara/actions/workflows/ci.yml/badge.svg)](https://github.com/sanjanakm31/Nirantara/actions/workflows/ci.yml) · **[Live portfolio preview](https://nirantara-portfolio.onrender.com)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Demo walkthrough](docs/PORTFOLIO_DEMO.md)**
 
+**[Watch the offline reporting walkthrough](https://nirantara-portfolio.onrender.com/static/demo/offline-walkthrough.mp4)** · From a technician’s offline report to server acknowledgement. Recorded in a local sandbox with fictional data.
+
+To explore the live sandbox, select **Try technician demo** on the sign-in page.
+
 Nirantara brings technicians, dispatchers, supervisors and administrators into one operational workspace. It is built as a FastAPI application with a responsive web/PWA frontend, a SQLite local demo, and a PostgreSQL/PostGIS deployment path with tenant-scoped row-level security.
 
 > **Portfolio demo only:** the bundled Bengaluru map markers, organizations, assets, people and incidents are fictional demonstration records. Nirantara is not certified for emergency response, public-safety dispatch, water/electricity control, or other safety-critical operations. Never enter real personal, customer, location-sensitive or infrastructure data into the public demo.
@@ -76,7 +80,7 @@ The Render free web service can spin down after inactivity and its filesystem is
 - **Frontend:** HTML, CSS and JavaScript PWA; MapLibre GL JS; browser IndexedDB for offline queue storage.
 - **Evidence:** local private storage for development or S3-compatible private object storage for cloud hosting; quarantine and clean prefixes; SHA-256 checked on retrieval and before rescanning; ClamAV integration is optional and fail-closed.
 - **Offline synchronization:** version-1 operation journal (`incident.create`, `incident.status`, `incident.repair.submit`), device registry/revocation, idempotent push, server change cursor, optimistic version checks, field-aware conflict handling and explicit cursor acknowledgements.
-- **Geographic coordination:** MapLibre layers for incidents, assets, teams, clustering and density; OSRM-compatible driving directions are optional and require an approved routing endpoint.
+- **Geographic coordination:** Locally served MapLibre GL JS 6.21.0 for incident, asset, team, cluster and density layers, with a clickable incident list when the map is unavailable; OSRM-compatible driving directions are optional and require an approved routing endpoint.
 
 See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the system architecture diagram and trust boundaries, [`docs/PORTFOLIO_DEMO.md`](docs/PORTFOLIO_DEMO.md) for a reviewer walkthrough, [`docs/OFFLINE_SYNC_PROTOCOL.md`](docs/OFFLINE_SYNC_PROTOCOL.md) for operation lifecycle and conflict semantics, and [`docs/SECURE_EVIDENCE.md`](docs/SECURE_EVIDENCE.md) for evidence quarantine, scanning and storage controls.
 
